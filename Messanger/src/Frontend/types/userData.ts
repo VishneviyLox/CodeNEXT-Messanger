@@ -6,6 +6,8 @@ export interface UserData {
     avatar: string;
     birthDate: string;
     status?: string;
+    is_online?: boolean;
+    last_seen?: string;
 }
 
 export interface ProfileModalProps {

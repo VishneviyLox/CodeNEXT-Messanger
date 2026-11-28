@@ -4,7 +4,7 @@ import {type MessageBubbleProps } from '../types/MessageBubbleProps';
 export default function MessageBubble({ 
     message, 
     isMyMessage, 
-    myAvatar, 
+    myAvatar,
     partnerAvatar 
 }: MessageBubbleProps) {
     const formatTime = (dateString: string) => {
@@ -25,6 +25,9 @@ export default function MessageBubble({
             <div className="msg-content">
                 <p className="msg-text">{message.message}</p>
                 <span className="msg-time">{formatTime(message.date)}</span>
+            </div>
+            <div className="message-meta">
+                <span className="message-time">{formatTime(message.date)}</span>
             </div>
         </div>
     );

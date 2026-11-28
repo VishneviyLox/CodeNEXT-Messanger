@@ -246,3 +246,14 @@ button.hidden:active{
     font-size: 12px;
     transition: all ease 0.1s;
 }
+
+.error-message {
+    background-color: #ffebee;
+    color: #c62828;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 15px;
+    text-align: center;
+    border: 1px solid #ef9a9a;
+}

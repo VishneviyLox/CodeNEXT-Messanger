@@ -12,7 +12,8 @@ export default function AuthPage(){
 
     const [isActive, setIsActive] = useState(false)
     const navigate = useNavigate()
-
+    const [regError, setRegError] = useState<string>('')
+    const [loginError, setLoginError] = useState<string>('')
     const [regData, setRegData] = useState<RegisterData>({
       nickname: '',
       firstName: '',
@@ -25,6 +26,7 @@ export default function AuthPage(){
     const [loginData, setLoginData] = useState({ nickname: '', password: '' });
 
     const handleRegister = async() => {
+      setRegError('')
       try {
         await registerUser(regData);
 
@@ -32,15 +34,20 @@ export default function AuthPage(){
       }
       catch (error){
         console.error(error)
+
+        setRegError(error.message || 'Ошибка при регистрации')
       }
     } 
 
     const handleLogin = async () => {
+      setLoginError('')
       try {
         await loginUser(loginData.nickname, loginData.password);
         navigate('/profilePage'); // Перенаправляем на профиль после входа
       } catch (error) {
         console.error(error);
+
+        setLoginError(error.message || 'Ошибка при входе')
       }
     };
 
@@ -59,6 +66,7 @@ export default function AuthPage(){
     <div className="form-container sign-up">
       <form onSubmit={(e) => { e.preventDefault(); handleRegister(); }}>
         <h1>Создать аккаунт</h1>
+        {regError && <div className="error-message">{regError}</div>}
         <input type="text" placeholder="Никнейм" value={regData.nickname} onChange={(e) => setRegData({... regData, nickname: e.target.value})}/>
         <input type="text" placeholder="Имя" value={regData.firstName} onChange={(e) => setRegData({... regData, firstName: e.target.value})}/>
         <input type="text" placeholder="Фамилия" value={regData.surName} onChange={(e) => setRegData({... regData, surName: e.target.value})}/>
@@ -72,6 +80,7 @@ export default function AuthPage(){
     <div className="form-container sign-in">
       <form onSubmit={(e) => e.preventDefault()}>
         <h1>Войти</h1>
+        {loginError && <div className="error-message">{loginError}</div>}
         <input type="text" placeholder="Никнейм" 
             value={loginData.nickname}
             onChange={(e) => setLoginData({...loginData, nickname: e.target.value})} />

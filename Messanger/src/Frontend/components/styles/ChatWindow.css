@@ -40,11 +40,46 @@
     background-color: var(--bg-primary, #f8f9fa);
 }
 
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.chat-header-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+}
+
+.chat-header-info:hover .chat-header-avatar {
+    transform: scale(1.05);
+}
+
+.chat-header-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
 .chat-header h3 {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
     color: var(--text-primary, #333);
+}
+
+.chat-status {
+    font-size: 12px;
+    color: var(--text-secondary, #888);
+}
+
+.chat-status.online {
+    color: #22c55e;
 }
 
 .close-chat-btn {
@@ -55,6 +90,7 @@
     padding: 4px;
     border-radius: 50%;
     transition: all 0.2s;
+    margin-left: auto;
 }
 
 .close-chat-btn:hover {

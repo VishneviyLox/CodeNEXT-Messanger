@@ -51,13 +51,14 @@ func GetAllUsers() ([]models.User, error) {
 
 const GetChatListSQL = `
     SELECT 
-        partner_id,
+        lm.partner_id, 
         u.nickname,
         u.firstname,   
         u.surname,    
         u.avatar_url AS avatar,
         lm.last_message,
-        lm.time
+        lm.time,
+        COALESCE(unread.count, 0) AS unread_count
     FROM (
         SELECT DISTINCT ON (partner_id)
             CASE WHEN from_user_id = $1 THEN to_user_id ELSE from_user_id END AS partner_id,
@@ -68,6 +69,14 @@ const GetChatListSQL = `
         ORDER BY partner_id, created_at DESC
     ) AS lm
     JOIN users u ON u.id = lm.partner_id
+    LEFT JOIN (
+        SELECT 
+            from_user_id AS partner_id, 
+            COUNT(*) AS count 
+        FROM messages 
+        WHERE to_user_id = $1 AND is_read = FALSE 
+        GROUP BY from_user_id
+    ) AS unread ON unread.partner_id = lm.partner_id
     ORDER BY lm.time DESC;
 `
 

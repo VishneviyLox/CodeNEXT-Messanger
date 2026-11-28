@@ -3,14 +3,16 @@ import { Pencil, X } from 'lucide-react';
 import { type ProfileModalProps, type UserData } from '../types/userData';
 import './styles/ProfileModal.css';
 import { updateProfile } from '../services/authService';
+import {formatLastSeen} from '../services/utils'
 
 export default function ProfileModal({ 
     user, 
     onClose, 
     onCopyNick, 
     copied,
-    onUpdateUser
-}: ProfileModalProps & { onUpdateUser?: (data: UserData) => void }){
+    onUpdateUser,
+    isEditable = true
+}: ProfileModalProps & { onUpdateUser?: (data: UserData) => void; isEditable?: boolean }){
     
     const [isEditing, setIsEditing] = useState(false);
     
@@ -104,9 +106,11 @@ export default function ProfileModal({
                 
                 <div className="modal-header-bg">
                     <div className="header-actions-right">
-                        <button className="icon-btn edit-btn" title={isEditing ? "Отмена" : "Редактировать"} onClick={toggleEdit}>
-                            {isEditing ? <X size={20} /> : <Pencil size={20} />}
-                        </button>
+                        {isEditable && (
+                            <button className="icon-btn edit-btn" title={isEditing ? "Отмена" : "Редактировать"} onClick={toggleEdit}>
+                                {isEditing ? <X size={20} /> : <Pencil size={20} />}
+                            </button>
+                        )}
                         <button className="icon-btn close-btn" onClick={onClose}>
                             <X size={20} />
                         </button>
@@ -115,8 +119,13 @@ export default function ProfileModal({
                     <div className="avatar-container">
                         <img src={editForm.avatar} alt="Avatar" className="big-avatar" />
                         <div className="online-status">
-                            <span>был(а) сегодня в 12:40</span>
-                        </div>
+                        <span>
+                            {user.is_online 
+                                ? "В сети" 
+                                : formatLastSeen(user.last_seen)
+                            }
+                        </span>
+                    </div>
                     </div>
                 </div>
 

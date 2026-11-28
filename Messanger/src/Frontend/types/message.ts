@@ -4,5 +4,4 @@ export interface Message{
     to_user_id: number;
     message: string;
     date: string; 
-    readed: boolean;
 }

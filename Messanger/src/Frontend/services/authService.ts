@@ -13,9 +13,8 @@ export const registerUser = async (userData: RegisterData) => {
         body: JSON.stringify(userData)
     });
 
-    if (!response.ok) throw new Error('Ошибка регистрации');
-
     const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Ошибка регистрации');
     localStorage.setItem('authToken', result.token);
     return result;
 }
@@ -34,7 +33,7 @@ export const loginUser = async (nickname: string, password: string): Promise<Aut
     return result;
 }
 
-export const getCurrentUser = async (): Promise<AuthResponse['user']> => {
+export const getCurrentUser = async (): Promise<UserData> => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error('Нет токена');
 
@@ -43,8 +42,21 @@ export const getCurrentUser = async (): Promise<AuthResponse['user']> => {
     });
 
     if (!res.ok) throw new Error('Ошибка загрузки профиля');
+    
     const data = await res.json();
-    return data.user;
+    const u = data.user;
+
+    return {
+        id: u.id,
+        nickName: u.nickname,
+        firstName: u.first_name,   
+        surName: u.sur_name,       
+        avatar: u.avatar,          
+        birthDate: u.birthDate,    
+        status: u.status,
+        is_online: u.is_online,
+        last_seen: u.last_seen
+    };
 };
 
 export const updateProfile = async (userData: Partial<UserData>) => {
@@ -79,7 +91,7 @@ export const getChatList = async (): Promise<ChatItem[]> => {
     return res.json();
 }
 
-export const getMessages = async (partnerID: number): Promise<Message[]> => {
+export const getMessagesWithPartner = async (partnerID: number) => {
     const token = localStorage.getItem('authToken');
     if (!token) throw new Error('Нет токена');
 
@@ -125,3 +137,43 @@ export const getOrCreateChat = async (partnerId: number) => {
     if (!res.ok) throw new Error('Ошибка диалога');
     return res.json();
 }
+
+export const markMessagesAsRead = async (partnerId: number) => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error('Нет токена');
+
+    await fetch(`${API_URL}/messages/read?partner_id=${partnerId}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+};
+
+export const getUserProfile = async (userId: number): Promise<UserData> => {
+    const token = localStorage.getItem('authToken');
+    if (!token) throw new Error('Нет токена');
+
+    const response = await fetch(`${API_URL}/users/${userId}/profile`, { 
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    });
+    
+    if (!response.ok) {
+        throw new Error('Ошибка загрузки профиля');
+    }
+    
+    const data = await response.json();
+    const u = data.user; 
+    
+    return {
+        id: u.id,
+        nickName: u.nickname,
+        firstName: u.first_name,
+        surName: u.sur_name,
+        avatar: u.avatar,
+        birthDate: u.birthDate,
+        status: u.status,
+        is_online: u.is_online,
+        last_seen: u.last_seen
+    };
+};

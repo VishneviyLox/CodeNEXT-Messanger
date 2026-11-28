@@ -27,11 +27,14 @@ func main() {
 	server.GET("/api/chats", handlers.HandleGetChatList)
 	server.GET("/api/messages", handlers.GetMessages)
 	server.GET("/api/users", handlers.SearchUsers)
+	server.GET("/api/users/:id/profile", handlers.GetUserProfile)
 	server.GET("/api/chats/start", handlers.GetOrCreateChat)
+	server.GET("/api/users/random", handlers.GetRandomUsers)
 
 	server.POST("api/register", handlers.Register)
 	server.POST("api/login", handlers.LogIn)
 	server.POST("/api/messages", handlers.SendMessage)
+	server.POST("/api/messages/read", handlers.MarkMessagesAsRead)
 
 	server.PUT("api/profile/me", handlers.UpdateProfile)
 
