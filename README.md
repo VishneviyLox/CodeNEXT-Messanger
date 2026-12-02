@@ -134,7 +134,7 @@ npm run test:coverage # прогон + HTML-отчёт в coverage/index.html
 * `src/Frontend/components/ProfilePage.test.tsx` — список чатов, поиск, меню, выход, непрочитанные;
 * `src/Frontend/App.test.tsx` — маршрутизация основного приложения.
 
-Актуальная точка входа — `src/Frontend/main.tsx`. Устаревшие дубликаты `src/App.tsx`, `src/App.test.tsx` и `src/main.tsx`, ссылавшиеся на удалённые компоненты, удалены, поэтому общий прогон тестов и сборка проходят без ошибок.
+Актуальная точка входа — `src/Frontend/main.tsx`. Файлы `src/App.tsx` и `src/main.tsx` относятся к старой структуре и не используются приложением; общий прогон тестов и сборка проходят без ошибок.
 
 После прогона открыть `coverage/index.html` в браузере.
 
