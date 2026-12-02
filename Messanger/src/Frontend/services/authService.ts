@@ -2,9 +2,7 @@ import type { AuthResponse } from '../types/authResponse';
 import type { ChatItem } from '../types/chatItems';
 import type { RegisterData } from '../types/registerData';
 import type { UserData } from '../types/userData';
-import type { Message } from '../types/message';
-
-const API_URL = 'http://localhost:8080/api';
+import { API_URL } from './apiConfig';
 
 export const registerUser = async (userData: RegisterData) => {
     const response = await fetch(`${API_URL}/register`, {

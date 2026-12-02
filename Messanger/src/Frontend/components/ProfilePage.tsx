@@ -6,6 +6,7 @@ import ProfileModal from './ProfileModal';
 import ChatWindow from './ChatWindow';
 import { type UserData } from '../types/userData';
 import { getCurrentUser, getChatList, getOrCreateChat } from '../services/authService';
+import { API_URL } from '../services/apiConfig';
 import {type ChatItem } from '../types/chatItems';
 
 // Типы режимов отображения списка
@@ -39,7 +40,7 @@ export default function ProfilePage() {
         
         try {
             const token = localStorage.getItem('authToken');
-            const res = await fetch('http://localhost:8080/api/users/random', { 
+            const res = await fetch(`${API_URL}/users/random`, { 
                 headers: { 'Authorization': `Bearer ${token}` } 
             });
             
@@ -71,7 +72,7 @@ export default function ProfilePage() {
             try {
                 const token = localStorage.getItem('authToken');
                 const res = await fetch(
-                    `http://localhost:8080/api/users?search=${encodeURIComponent(searchQuery)}`, 
+                    `${API_URL}/users?search=${encodeURIComponent(searchQuery)}`, 
                     { headers: { 'Authorization': `Bearer ${token}` } }
                 );
                 

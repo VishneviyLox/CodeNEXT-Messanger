@@ -1,5 +1,4 @@
-
-const API_URL = 'http://localhost:8080/api';
+import { API_URL } from './apiConfig';
 
 export const formatLastSeen = (dateString: string | undefined): string => {
     if (!dateString) return "Был(а) давно";

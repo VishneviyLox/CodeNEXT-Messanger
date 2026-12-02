@@ -35,7 +35,8 @@ export default function AuthPage(){
       catch (error){
         console.error(error)
 
-        setRegError(error.message || 'Ошибка при регистрации')
+        const message = error instanceof Error ? error.message : ''
+        setRegError(message || 'Ошибка при регистрации')
       }
     } 
 
@@ -47,7 +48,8 @@ export default function AuthPage(){
       } catch (error) {
         console.error(error);
 
-        setLoginError(error.message || 'Ошибка при входе')
+        const message = error instanceof Error ? error.message : ''
+        setLoginError(message || 'Ошибка при входе')
       }
     };
 
@@ -73,7 +75,7 @@ export default function AuthPage(){
         <input type="text" placeholder="Вставьте ссылку для фотографии профиля" value={regData.avatar} onChange={(e) => setRegData({... regData, avatar: e.target.value})}/>
         <input type="date" placeholder="Дата рождения" value={regData.birthDate} onChange={(e) => setRegData({... regData, birthDate: e.target.value})}/>
         <input type="password" placeholder="Пароль" value={regData.password} onChange={(e) => setRegData({... regData, password: e.target.value})}/>
-        <button onClick={() => navigate('/auth/preview')}>Предпросмотр</button>
+        <button type='button' onClick={() => navigate('/auth/preview')}>Предпросмотр</button>
         <button type='button' onClick={handleRegister}>Зарегистрироваться</button>
       </form>
     </div>
