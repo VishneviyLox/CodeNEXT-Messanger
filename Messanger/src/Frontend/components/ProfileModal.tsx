@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, X } from 'lucide-react';
-import { type ProfileModalProps, type UserData } from '../types/userData';
+import { type UserData } from '../types/userData';
+import { type ProfileModalProps } from '../types/profileModalProps';
 import './styles/ProfileModal.css';
 import { updateProfile } from '../services/authService';
 import {formatLastSeen} from '../services/utils'

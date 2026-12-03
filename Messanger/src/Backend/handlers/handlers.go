@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	db "Messanger/src/Backend/database"
 	model "Messanger/src/Backend/models"
 	service "Messanger/src/Backend/services"
@@ -11,6 +12,53 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+//Функция проверки состояния
+func HealthCheck(c *gin.Context){
+	c.JSON(http.StatusOK, gin.H{
+		"status": "ok",
+		"time": time.Now().Format(time.RFC3339),
+	})
+}
+
+// Проверка токена и получение ID текущего пользователя
+func authUserID(c *gin.Context) (int, bool) {
+	authHeader := c.GetHeader("Authorization")
+	if authHeader == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Токен не предоставлен"})
+		return 0, false
+	}
+
+	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
+	claims, err := service.ValidateToken(tokenString)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Невалидный токен"})
+		return 0, false
+	}
+
+	userID, ok := claims["user_id"].(float64)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Невалидный токен"})
+		return 0, false
+	}
+
+	return int(userID), true
+}
+
+// Формирование ответа с данными профиля
+func userProfileResponse(user model.User) gin.H {
+	return gin.H{
+		"id":         user.ID,
+		"nickname":   user.NickName,
+		"first_name": user.FirstName,
+		"sur_name":   user.SurName,
+		"avatar":     user.Avatar,
+		"birthDate":  user.BirthDate,
+		"status":     user.Status,
+		"last_seen":  user.LastSeen,
+		"is_online":  service.IsOnline(user),
+	}
+}
 
 // Получение списка всех пользователей
 func GetUsers(c *gin.Context) {
@@ -114,7 +162,7 @@ func LogIn(c *gin.Context) {
 
 	err = service.CheckPassword(input.Password, passwordHash)
 	if err != nil {
-		c.JSON(401, gin.H{"error": "Неверный пароль"})
+		c.JSON(401, gin.H{"error": "Неверный логин или пароль"})
 		return
 	}
 
@@ -135,78 +183,47 @@ func LogIn(c *gin.Context) {
 
 // Функция получения профиля
 func GetProfile(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(401, gin.H{"error": "Вы потеряли где-то токен. Ищите..."})
+	userID, ok := authUserID(c)
+	if !ok {
 		return
 	}
-
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(401, gin.H{"error": "невалидный токен"})
-		return
-	}
-
-	userID := int(claims["user_id"].(float64))
 
 	db.UpdateLastSeen(userID)
 
 	var user model.User
-	err = db.DB.QueryRow(
+	err := db.DB.QueryRow(
 		"SELECT id, nickname, firstname, surname, avatar_url, birthdate, status, last_seen FROM users WHERE id = $1",
 		userID,
 	).Scan(&user.ID, &user.NickName, &user.FirstName, &user.SurName, &user.Avatar, &user.BirthDate, &user.Status, &user.LastSeen)
-
 	if err != nil {
 		service.ConsoleError(err)
-		c.JSON(500, gin.H{"error": "ошибка базы данных"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка базы данных"})
 		return
 	}
 
-	isOnline := service.IsOnline(user)
-
-	c.JSON(200, gin.H{
-		"user": gin.H{
-			"id":         user.ID,
-			"nickname":   user.NickName,
-			"first_name": user.FirstName,
-			"sur_name":   user.SurName,
-			"avatar":     user.Avatar,
-			"birthDate":  user.BirthDate,
-			"status":     user.Status,
-			"last_seen":  user.LastSeen,
-			"is_online":  isOnline,
-		},
-	})
+	c.JSON(http.StatusOK, gin.H{"user": userProfileResponse(user)})
 }
 
 // Функция обновления данных о юзере
 func UpdateProfile(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(401, gin.H{"error": "невалидный токен"})
+	userID, ok := authUserID(c)
+	if !ok {
 		return
 	}
-
-	userID := int(claims["user_id"].(float64))
 
 	var input model.User
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(400, gin.H{"error": "неверный формат данных"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "неверный формат данных"})
 		return
 	}
 
-	_, err = db.DB.Exec(
+	_, err := db.DB.Exec(
 		"UPDATE users SET nickname = $1, firstname = $2, surname = $3, avatar_url = $4, birthdate = $5, status = $6 WHERE id = $7",
 		input.NickName, input.FirstName, input.SurName, input.Avatar, input.BirthDate, input.Status, userID,
 	)
-
 	if err != nil {
 		service.ConsoleError(err)
-		c.JSON(500, gin.H{"error": "ошибка обновления"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка обновления"})
 		return
 	}
 
@@ -215,37 +232,21 @@ func UpdateProfile(c *gin.Context) {
 		"SELECT id, nickname, firstname, surname, avatar_url, birthdate, status, last_seen FROM users WHERE id = $1",
 		userID,
 	).Scan(&updatedUser.ID, &updatedUser.NickName, &updatedUser.FirstName, &updatedUser.SurName, &updatedUser.Avatar, &updatedUser.BirthDate, &updatedUser.Status, &updatedUser.LastSeen)
-
 	if err != nil {
 		service.ConsoleError(err)
-		c.JSON(500, gin.H{"error": "ошибка получения обновленных данных"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка получения обновленных данных"})
 		return
 	}
 
-	c.JSON(200, gin.H{"user": updatedUser})
+	c.JSON(http.StatusOK, gin.H{"user": updatedUser})
 }
 
-// ✅ ИЗМЕНЕНО: Получение сообщений + данных партнера
+//Получение сообщений
 func GetMessages(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "нет токена"})
-		return
-	}
-
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен"})
-		return
-	}
-
-	userIDFloat, ok := claims["user_id"].(float64)
+	userID, ok := authUserID(c)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка получения ID"})
 		return
 	}
-	userID := int(userIDFloat)
 
 	partnerIDStr := c.Query("partner_id")
 	if partnerIDStr == "" {
@@ -259,30 +260,31 @@ func GetMessages(c *gin.Context) {
 		return
 	}
 
-	// 1. Загружаем сообщения
 	messages, err := db.GetMessages(userID, partnerID)
 	if err != nil {
 		service.ConsoleError(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка загрузки сообщений"})
 		return
 	}
+	if messages == nil {
+		messages = []model.Message{}
+	}
 
-	// 2. Загружаем данные партнера для статуса онлайн
 	var partner model.User
 	err = db.DB.QueryRow(
 		"SELECT id, nickname, firstname, surname, avatar_url, last_seen FROM users WHERE id = $1",
 		partnerID,
 	).Scan(&partner.ID, &partner.NickName, &partner.FirstName, &partner.SurName, &partner.Avatar, &partner.LastSeen)
-
 	if err != nil {
-		// Если партнер не найден, отдаем только сообщения
-		c.JSON(http.StatusOK, gin.H{"messages": messages})
+		if err == sql.ErrNoRows {
+			c.JSON(http.StatusOK, gin.H{"messages": messages})
+			return
+		}
+		service.ConsoleError(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка загрузки пользователя"})
 		return
 	}
 
-	isOnline := service.IsOnline(partner)
-
-	// 3. Отдаем всё вместе
 	c.JSON(http.StatusOK, gin.H{
 		"messages": messages,
 		"partner": gin.H{
@@ -291,7 +293,7 @@ func GetMessages(c *gin.Context) {
 			"first_name": partner.FirstName,
 			"sur_name":   partner.SurName,
 			"avatar":     partner.Avatar,
-			"is_online":  isOnline,
+			"is_online":  service.IsOnline(partner),
 			"last_seen":  partner.LastSeen,
 		},
 	})
@@ -299,43 +301,26 @@ func GetMessages(c *gin.Context) {
 
 // Отправка сообщений
 func SendMessage(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "нет токена"})
-		return
-	}
-
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен"})
-		return
-	}
-
-	userIDFloat, ok := claims["user_id"].(float64)
+	fromUserID, ok := authUserID(c)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка получения ID"})
 		return
 	}
-	fromUserID := int(userIDFloat)
 
 	var input struct {
 		ToUserID int    `json:"to_user_id"`
 		Text     string `json:"message"`
 	}
-
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "неверный формат данных"})
 		return
 	}
 
-	if input.ToUserID == 0 || input.Text == "" {
+	if input.ToUserID == 0 || strings.TrimSpace(input.Text) == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "укажите получателя и текст"})
 		return
 	}
 
-	err = db.SendMessage(fromUserID, input.ToUserID, input.Text)
-	if err != nil {
+	if err := db.SendMessage(fromUserID, input.ToUserID, input.Text); err != nil {
 		service.ConsoleError(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка отправки"})
 		return
@@ -344,27 +329,12 @@ func SendMessage(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
-// HandleGetChatList
+// Получение списка чатов
 func HandleGetChatList(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "нет токена"})
-		return
-	}
-
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен"})
-		return
-	}
-
-	userIDFloat, ok := claims["user_id"].(float64)
+	userID, ok := authUserID(c)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка получения ID"})
 		return
 	}
-	userID := int(userIDFloat)
 
 	chats, err := db.GetChatList(userID)
 	if err != nil {
@@ -410,56 +380,39 @@ func SearchUsers(c *gin.Context) {
 
 // Создание нового чата с пользователями
 func GetOrCreateChat(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Тюти токена брат"})
-		return
-	}
-
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Невалидный токен брат"})
-		return
-	}
-
-	userIDFloat, ok := claims["user_id"].(float64)
+	currentUserID, ok := authUserID(c)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Ошибка получения токена брат"})
 		return
 	}
 
-	currentUserID := int(userIDFloat)
-
-	partnerIDStr := c.Query("partner_id")
-	partnerID, err := strconv.Atoi(partnerIDStr)
-
+	partnerID, err := strconv.Atoi(c.Query("partner_id"))
 	if err != nil || partnerID == currentUserID {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Некорректный ID собеседника брат"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Некорректный ID собеседника"})
 		return
 	}
 
 	var chatExists bool
 	err = db.DB.QueryRow(`
-	SELECT EXISTS(SELECT 1 FROM messages WHERE
-	(from_user_id = $1 AND to_user_id = $2) OR
-	(from_user_id = $2 AND to_user_id = $1)
-	LIMIT 1)
+		SELECT EXISTS(
+			SELECT 1 FROM messages
+			WHERE (from_user_id = $1 AND to_user_id = $2)
+			   OR (from_user_id = $2 AND to_user_id = $1)
+			LIMIT 1
+		)
 	`, currentUserID, partnerID).Scan(&chatExists)
-
 	if err != nil {
 		service.ConsoleError(err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Ошибка проверки чата брат"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Ошибка проверки чата"})
 		return
 	}
 
 	var partner model.User
 	err = db.DB.QueryRow(
-		"SELECT id, nickname, firstname, surname, avatar_url FROM users WHERE id = $1", partnerID,
+		"SELECT id, nickname, firstname, surname, avatar_url FROM users WHERE id = $1",
+		partnerID,
 	).Scan(&partner.ID, &partner.NickName, &partner.FirstName, &partner.SurName, &partner.Avatar)
-
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Пользователь не найден брат"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Пользователь не найден"})
 		return
 	}
 
@@ -475,33 +428,28 @@ func GetOrCreateChat(c *gin.Context) {
 
 // Пометка сообщений прочитанными
 func MarkMessagesAsRead(c *gin.Context) {
-	authHeader := c.GetHeader("Authorization")
-	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "нет токена"})
+	userID, ok := authUserID(c)
+	if !ok {
 		return
 	}
 
-	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
-	claims, err := service.ValidateToken(tokenString)
+	partnerID, err := strconv.Atoi(c.Query("partner_id"))
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "неверный partner_id"})
 		return
 	}
-
-	userID := int(claims["user_id"].(float64))
-	partnerIDStr := c.Query("partner_id")
-	partnerID, _ := strconv.Atoi(partnerIDStr)
 
 	_, err = db.DB.Exec(
 		"UPDATE messages SET is_read = TRUE WHERE from_user_id = $1 AND to_user_id = $2 AND is_read = FALSE",
 		partnerID, userID,
 	)
-
 	if err != nil {
-		c.JSON(500, gin.H{"error": "ошибка обновления"})
+		service.ConsoleError(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "ошибка обновления"})
 		return
 	}
-	c.JSON(200, gin.H{"status": "ok"})
+
+	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
 
 // Получение профиля другого пользователя по ID
@@ -516,7 +464,7 @@ func GetUserProfile(c *gin.Context) {
 	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 	_, err := service.ValidateToken(tokenString)
 	if err != nil {
-		c.JSON(401, gin.H{"error": "невалидный токен"})
+		c.JSON(401, gin.H{"error": "невалидный токен брат"})
 		return
 	}
 
@@ -558,17 +506,18 @@ func GetUserProfile(c *gin.Context) {
 	})
 }
 
+//Получение рандомного юзера (чтобы было проще найти новых пользователей)
 func GetRandomUsers(c *gin.Context) {
 	authHeader := c.GetHeader("Authorization")
 	if authHeader == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "нет токена"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Тюти токена брат"})
 		return
 	}
 
 	tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 	claims, err := service.ValidateToken(tokenString)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "невалидный токен брат"})
 		return
 	}
 

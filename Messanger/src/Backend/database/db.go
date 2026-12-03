@@ -21,6 +21,7 @@ func ConnectDB(){
 	 
 }
 
+//Функция получения списка чатов
 func GetChatList(userID int) ([]model.ChatPreview, error) {
     rows, err := DB.Query(GetChatListSQL, userID)
     if err != nil {
@@ -63,28 +64,6 @@ func SendMessage(fromUserID, toUserID int, text string) error{
 	_,err := DB.Exec(SendMessageSQL, fromUserID, toUserID, text)
 	
 	return  err
-}
-
-func GetMessage (userID, partnerID int) ([]model.Message, error){
-	rows, err := DB.Query(GetMessagesSQL, userID, partnerID)
-	if err != nil{
-		return nil,err
-	}
-	defer rows.Close()
-
-	var messages []model.Message
-	for rows.Next(){
-		var msg model.Message
-		err := rows.Scan(&msg.ID, &msg.FromUserID, &msg.ToUserID, &msg.Text, &msg.CreatedAt, &msg.IsRead)
-
-		if err != nil {
-            return nil, err
-        }
-
-		messages = append(messages, msg)
-	}
-
-	return messages, nil
 }
 
 // GetMessages возвращает историю переписки между двумя пользователями

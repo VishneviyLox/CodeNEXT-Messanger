@@ -5,6 +5,7 @@ import(
 	"github.com/golang-jwt/jwt/v5"
 )
 
+//Валидация токена
 func ValidateToken(tokenString string) (jwt.MapClaims, error) {
     token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
         // Проверяем метод подписи

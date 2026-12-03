@@ -8,6 +8,7 @@ import (
 
 var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
 
+//Генерация токена авторизации
 func GenerateToken(userID int, nickname string) (string, error) {
     claims := jwt.MapClaims{
         "user_id":  userID,

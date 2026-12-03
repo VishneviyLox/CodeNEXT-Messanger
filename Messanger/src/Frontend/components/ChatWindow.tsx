@@ -40,7 +40,6 @@ export default function ChatWindow({
 
     const [fullPartnerProfile, setFullPartnerProfile] = useState<UserData | null>(null);
 
-    // ✅ ОДИН useEffect вместо двух
     useEffect(() => {
         const loadData = async () => {
             try {

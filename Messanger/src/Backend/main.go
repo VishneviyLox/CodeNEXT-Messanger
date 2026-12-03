@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+//Точка входа
 func main() {
 	
 	godotenv.Load()
@@ -22,6 +23,7 @@ func main() {
 
 	server.Use(cors.New(config))
 
+	//GET запросы
 	server.GET("api/allUsers", handlers.GetUsers)
 	server.GET("api/profile/me", handlers.GetProfile)
 	server.GET("/api/chats", handlers.HandleGetChatList)
@@ -30,13 +32,17 @@ func main() {
 	server.GET("/api/users/:id/profile", handlers.GetUserProfile)
 	server.GET("/api/chats/start", handlers.GetOrCreateChat)
 	server.GET("/api/users/random", handlers.GetRandomUsers)
+	server.GET("/api/health", handlers.HealthCheck)
 
+	//POST запросы
 	server.POST("api/register", handlers.Register)
 	server.POST("api/login", handlers.LogIn)
 	server.POST("/api/messages", handlers.SendMessage)
 	server.POST("/api/messages/read", handlers.MarkMessagesAsRead)
 
+	//PUT запросы
 	server.PUT("api/profile/me", handlers.UpdateProfile)
 
+	//Портик
 	server.Run(":8080")
 }

@@ -2,6 +2,7 @@ package models
 
 import "time"
 
+//Модель сообщения
 type Message struct {
     ID          int       `json:"id"`
     FromUserID  int       `json:"from_user_id"`
@@ -11,7 +12,7 @@ type Message struct {
     IsRead      bool      `json:"readed"`
 }
 
-// Для создания нового сообщения (без ID и даты)
+// Модель для создания сообщения
 type CreateMessage struct {
     FromUserID int    `json:"from_user_id"`
     ToUserID   int    `json:"to_user_id"`

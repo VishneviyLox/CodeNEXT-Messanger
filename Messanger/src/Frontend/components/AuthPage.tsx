@@ -1,9 +1,6 @@
-//front
 import { useState } from 'react'
 import './styles/AuthPage.css'
 import { useNavigate } from 'react-router-dom'
-
-//back
 import { registerUser, loginUser } from '../services/authService'
 import { type RegisterData } from '../types/registerData'
 
@@ -53,7 +50,6 @@ export default function AuthPage(){
       }
     };
 
-    //отображение фронта
     return(
         <>
   <meta charSet="UTF-8" />
@@ -75,7 +71,6 @@ export default function AuthPage(){
         <input type="text" placeholder="Вставьте ссылку для фотографии профиля" value={regData.avatar} onChange={(e) => setRegData({... regData, avatar: e.target.value})}/>
         <input type="date" placeholder="Дата рождения" value={regData.birthDate} onChange={(e) => setRegData({... regData, birthDate: e.target.value})}/>
         <input type="password" placeholder="Пароль" value={regData.password} onChange={(e) => setRegData({... regData, password: e.target.value})}/>
-        <button type='button' onClick={() => navigate('/auth/preview')}>Предпросмотр</button>
         <button type='button' onClick={handleRegister}>Зарегистрироваться</button>
       </form>
     </div>

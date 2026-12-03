@@ -52,7 +52,6 @@ $psql = 'E:\PostgreSQL\bin\psql.exe'   # или psql, если он есть в 
 cd Messanger/src/Backend/migrations
 & $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\001_create_users.sql
 & $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\002_create_messages.sql
-& $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\003_fix_users_register_at.sql
 ```
 
 Проверить результат можно командами `\dt`, `\d users` и `\d messages`. Подробное описание миграций, повторного запуска и исправления старых баз — в `Messanger/src/Backend/migrations/README.md`.
@@ -134,7 +133,7 @@ npm run test:coverage # прогон + HTML-отчёт в coverage/index.html
 * `src/Frontend/components/ProfilePage.test.tsx` — список чатов, поиск, меню, выход, непрочитанные;
 * `src/Frontend/App.test.tsx` — маршрутизация основного приложения.
 
-Актуальная точка входа — `src/Frontend/main.tsx`. Файлы `src/App.tsx` и `src/main.tsx` относятся к старой структуре и не используются приложением; общий прогон тестов и сборка проходят без ошибок.
+Актуальная точка входа — `src/Frontend/main.tsx`. Устаревшие дубликаты `src/App.tsx`, `src/App.test.tsx` и `src/main.tsx`, ссылавшиеся на удалённые компоненты, удалены, поэтому общий прогон тестов и сборка проходят без ошибок.
 
 После прогона открыть `coverage/index.html` в браузере.
 

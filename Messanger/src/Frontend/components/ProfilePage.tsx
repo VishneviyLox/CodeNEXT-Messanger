@@ -6,8 +6,8 @@ import ProfileModal from './ProfileModal';
 import ChatWindow from './ChatWindow';
 import { type UserData } from '../types/userData';
 import { getCurrentUser, getChatList, getOrCreateChat } from '../services/authService';
-import { API_URL } from '../services/apiConfig';
 import {type ChatItem } from '../types/chatItems';
+import { API_URL } from '../services/apiConfig';
 
 // Типы режимов отображения списка
 type ViewMode = 'chats' | 'searching' | 'recommendations';
@@ -26,7 +26,6 @@ export default function ProfilePage() {
     const [searchResults, setSearchResults] = useState<UserData[]>([]);
     const [recommendedUsers, setRecommendedUsers] = useState<UserData[]>([]); 
     
-    // ✅ Главное изменение: явное управление режимом отображения
     const [viewMode, setViewMode] = useState<ViewMode>('chats');
     const [isSearchLoading, setIsSearchLoading] = useState(false);
     
@@ -40,8 +39,8 @@ export default function ProfilePage() {
         
         try {
             const token = localStorage.getItem('authToken');
-            const res = await fetch(`${API_URL}/users/random`, { 
-                headers: { 'Authorization': `Bearer ${token}` } 
+            const res = await fetch(`${API_URL}/users/random`, {
+                headers: { 'Authorization': `Bearer ${token}` }
             });
             
             if (res.ok) {
@@ -58,7 +57,7 @@ export default function ProfilePage() {
         if (!searchQuery.trim()) {
             setSearchResults([]);
             setIsSearchLoading(false);
-            // Если поле очистили, возвращаемся к чатам или рекомендациям
+            // Если поле пустое, то возвращается список чатов
             if (viewMode === 'searching') {
                 setViewMode(recommendedUsers.length > 0 ? 'recommendations' : 'chats');
             }
@@ -72,7 +71,7 @@ export default function ProfilePage() {
             try {
                 const token = localStorage.getItem('authToken');
                 const res = await fetch(
-                    `${API_URL}/users?search=${encodeURIComponent(searchQuery)}`, 
+                    `${API_URL}/users?search=${encodeURIComponent(searchQuery)}`,
                     { headers: { 'Authorization': `Bearer ${token}` } }
                 );
                 
@@ -127,7 +126,7 @@ export default function ProfilePage() {
                 updateChatLastMessage(chatData.partner_id, '');
             }
             
-            resetToChats(); // Сбрасываем вид при открытии чата
+            resetToChats();
             
         } catch (error) {
             console.error('Ошибка начала диалога:', error);

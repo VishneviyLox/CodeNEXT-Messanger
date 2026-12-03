@@ -2,6 +2,7 @@ package models
 
 import "time"
 
+//Модель предпросмотра чата (небольшое окошко, которое показывает последнее сообщение)
 type ChatPreview struct {
     PartnerID   int       `json:"partner_id"`
     Nickname    string    `json:"nickname"`

@@ -1,18 +1,14 @@
-/* src/components/styles/ProfilePage.css */
-
-/* Основная сетка - ЦЕНТРИРОВАНА, как ты просил */
 .app-layout {
     display: flex;
     height: 100vh;
     width: 100%;
-    max-width: 960px; /* Ограничиваем ширину */
-    margin: 0 auto;   /* Центрируем блок на экране */
+    max-width: 960px; 
+    margin: 0 auto;   
     background: #fff;
     overflow: hidden;
     box-shadow: 0 0 20px rgba(0,0,0,0.05);
 }
 
-/* --- САЙДБАР --- */
 .chat-sidebar {
     width: 320px;
     min-width: 320px;
@@ -173,14 +169,13 @@
     text-align: center;
 }
 
-/* --- ОСНОВНОЙ КОНТЕНТ (ИСПРАВЛЕНО) --- */
 .main-content {
-    flex: 1;          /* Занимает всё оставшееся место внутри .app-layout */
+    flex: 1;
     display: flex;
     flex-direction: column;
     background: #fff;
-    min-width: 0;     /* Важно для flex-контейнеров */
-    overflow: hidden; /* Скролл только внутри chat-view */
+    min-width: 0;
+    overflow: hidden;
     position: relative;
 }
 
@@ -204,17 +199,16 @@
     font-weight: 500;
 }
 
-/* Окно чата строго внутри границ main-content */
 .chat-view {
     display: flex;
     flex-direction: column;
-    width: 100%;      /* 100% от ширины main-content, не больше */
-    height: 100%;     /* 100% от высоты main-content */
+    width: 100%;
+    height: 100%;
     background: #fff;
-    overflow: hidden; /* Запрещаем выход за пределы */
+    overflow: hidden;
 }
 
-/* Шапка приклеена к верху */
+
 .chat-header {
     padding: 12px 20px;
     border-bottom: 1px solid #f0f0f0;
@@ -248,7 +242,6 @@
     color: #000;
 }
 
-/* Сообщения со скроллом */
 .messages-container {
     flex: 1;
     overflow-y: auto;
@@ -259,7 +252,6 @@
     background: #fff;
 }
 
-/* Поле ввода приклеено к низу */
 .chat-input-area {
     padding: 12px 20px;
     border-top: 1px solid #f0f0f0;
@@ -308,7 +300,6 @@
     cursor: not-allowed;
 }
 
-/* --- БОКОВОЕ МЕНЮ (Overlay) --- */
 .side-menu {
     position: fixed;
     top: 0;
@@ -451,7 +442,7 @@
 
 .chat-nick {
     font-size: 13px;
-    color: #512da8; /* Фиолетовый ник */
+    color: #512da8;
     margin-top: 2px;
     font-weight: 500;
 }
@@ -474,7 +465,7 @@
     color: #707579;
     text-align: center;
     gap: 12px;
-    height: 100%; /* Растягиваем на всю высоту списка */
+    height: 100%;
 }
 
 .empty-chats-placeholder p {

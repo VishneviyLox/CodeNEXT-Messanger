@@ -7,7 +7,6 @@ export default defineConfig({
   server: {
     allowedHosts: [
       '79dybj-2a02-2698-202a-291a-f1fa-c2eb-c6b6-1ffa.a.2na.am',
-      // '.a.2na.am',
     ],
     proxy: {
       '/api': {

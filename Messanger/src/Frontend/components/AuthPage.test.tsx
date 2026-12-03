@@ -154,15 +154,6 @@ describe('AuthPage (подключённая к API)', () => {
     expect(await screen.findByText('Неверный пароль')).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/auth')
   })
-
-  it('переходит на предпросмотр', async () => {
-    const userEvents = userEvent.setup()
-    renderPage()
-
-    await userEvents.click(screen.getByRole('button', { name: 'Предпросмотр' }))
-
-    expect(screen.getByTestId('location')).toHaveTextContent('/auth/preview')
-  })
 })
 
 function fireEventDate(input: HTMLInputElement) {

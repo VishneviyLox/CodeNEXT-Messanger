@@ -8,7 +8,6 @@
 | --- | --- |
 | `001_create_users.sql` | Таблица `users` |
 | `002_create_messages.sql` | Таблица `messages`, внешние ключи и индексы |
-| `003_fix_users_register_at.sql` | Исправление типа `users.register_at` в старых БД |
 
 Файлы идемпотентны: повторный запуск не ломает схему (`CREATE TABLE/INDEX IF NOT EXISTS`). При этом `001` и `002` не изменяют уже существующие таблицы, а только создают недостающие объекты.
 
@@ -40,12 +39,10 @@ $psql = 'E:\PostgreSQL\bin\psql.exe'   # или просто psql, если он
 ### 3. Применить миграции по порядку
 
 ```powershell
-# из корня репозитория
-cd Messanger/src/Backend/migrations
+cd 'E:\Курсач\курсач\curs and tests\CodeNEXT-Messanger\Messanger\src\Backend\migrations'
 
 & $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\001_create_users.sql
 & $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\002_create_messages.sql
-& $psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\003_fix_users_register_at.sql
 ```
 
 Порядок важен: `002` ссылается на `users`, `003` изменяет `users`. Каждый файл обёрнут в `BEGIN/COMMIT`, поэтому при ошибке изменения откатываются.
@@ -79,8 +76,6 @@ psql -U postgres -h 127.0.0.1 -d CodeNEXTMessanger -v ON_ERROR_STOP=1 -f .\001_c
 
 - `001` и `002` не изменят уже существующие таблицы из-за `CREATE TABLE IF NOT EXISTS`.
 - `002` добавит недостающие индексы и привяжет `messages_id_seq` к `messages.id`.
-- `003` исправит тип `users.register_at`, если он был `time with time zone` или `time without time zone`. При конвертации дата старых записей берётся текущая, потому что старый тип её не хранил. Если даты регистрации важны, не применяйте `003`, а пересоздайте базу.
-- Если схема сильно отличается, проще создать новую базу и применить все миграции с нуля.
 
 ## Откат
 

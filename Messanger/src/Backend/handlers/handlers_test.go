@@ -288,7 +288,7 @@ func TestLogInFailures(t *testing.T) {
 		}, "")
 
 		assertStatus(t, w, http.StatusUnauthorized)
-		assertBodyContains(t, w, "Неверный пароль")
+		assertBodyContains(t, w, "Неверный логин или пароль")
 	})
 
 	t.Run("malformed json", func(t *testing.T) {
@@ -332,7 +332,7 @@ func TestProtectedEndpointsRejectInvalidToken(t *testing.T) {
 
 	w := requestJSON(router, http.MethodGet, "/api/profile/me", nil, "invalid.token.value")
 	assertStatus(t, w, http.StatusUnauthorized)
-	assertBodyContains(t, w, "невалидный токен")
+	assertBodyContains(t, w, "Невалидный токен")
 }
 
 func TestGetUsers(t *testing.T) {
